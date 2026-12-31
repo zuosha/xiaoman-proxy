@@ -1,0 +1,21 @@
+{
+  "author": "xiaoman",
+  "description": "小满专线 Windows 端：只连自建 VLESS+Reality 服务器的一键代理客户端",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.3"
+  },
+  "license": "GPL-3.0-only",
+  "main": "main.js",
+  "name": "xiaoman-proxy",
+  "productName": "小满专线",
+  "scripts": {
+    "build": "bash build.sh",
+    "check": "node --check main.js && node --check preload.js && node --check renderer/renderer.js && node --check lib/logic.js && node --check scripts/sync-shared.js && node --check scripts/make-icon.js",
+    "make-icon": "node scripts/make-icon.js",
+    "start": "npm run sync-shared && electron .",
+    "sync-shared": "node scripts/sync-shared.js",
+    "test": "node test/logic.test.js"
+  },
+  "version": "0.2.0"
+}

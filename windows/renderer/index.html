@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>小满专线</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="orbs" aria-hidden="true">
+  <div class="orb a"></div>
+  </div>
+
+<main class="app">
+  <header class="topbar rise d0">
+    <div>
+      <p class="eyebrow">Xiaoman Proxy</p>
+      <h1>小满专线</h1>
+    </div>
+    <div class="topbar-actions">
+      <span id="version-badge" class="badge mono"></span>
+      <button id="log-toggle" class="icon-btn" title="查看日志" aria-label="查看日志">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M5 4h14v16H5z"></path><path d="M9 9h6M9 13h6M9 17h4"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="admin-warning" class="banner rise d1" hidden>
+    需要管理员权限才能开启 TUN。请关闭后右键图标，选择“以管理员身份运行”。
+  </div>
+
+  <!-- 导入节点 -->
+  <section id="import-panel" class="glass card rise d1" hidden>
+    <p class="card-eyebrow">Node</p>
+    <h2 id="import-title">导入节点</h2>
+    <p class="hint">把服务器生成的 vless:// 链接整段粘贴进来，只保存在这台电脑上，不进安装包。</p>
+    <textarea id="link-input" rows="4" spellcheck="false" placeholder="vless://…"></textarea>
+    <p id="import-error" class="error-text" hidden></p>
+    <div class="row">
+      <button id="import-btn" class="btn primary">导入</button>
+      <button id="import-cancel" class="btn ghost" hidden>取消</button>
+    </div>
+  </section>
+
+  <!-- 主界面 -->
+  <section id="main-panel" hidden>
+    <!-- 大开关 Hero -->
+    <div class="hero rise d1">
+      <div class="power-stage" id="power-stage">
+        <div class="ring ring-3" aria-hidden="true"></div>
+        <div class="ring ring-2" aria-hidden="true"></div>
+        <div class="ring ring-1" aria-hidden="true"></div>
+        <div class="sweep" aria-hidden="true"></div>
+        <button id="power-btn" class="power" aria-label="开关">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round">
+            <path d="M12 3.5v7.5"></path>
+            <path d="M6.6 6.9a7.6 7.6 0 1 0 10.8 0"></path>
+          </svg>
+        </button>
+      </div>
+      <p id="status-text" class="status">未连接</p>
+      <p id="status-sub" class="status-sub">点按开关开启专线</p>
+    </div>
+
+    <!-- 延迟 + 测速 -->
+    <div class="grid2">
+      <div class="glass card metric rise d2">
+        <div class="metric-head">
+          <span class="card-eyebrow">Latency</span>
+          <span class="grade-wrap"><span id="latency-dot" class="grade-dot"></span><span id="latency-grade" class="grade-chip">—</span></span>
+        </div>
+        <p class="metric-big"><span id="latency-tcp" class="num">—</span><span class="unit">ms</span></p>
+        <svg id="latency-spark" class="spark" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="metric-rows">
+          <p><span>节点直连</span><b id="latency-tcp-row" class="num">—</b></p>
+          <p><span>经代理</span><b id="latency-proxy-row" class="num">—</b></p>
+        </div>
+        <button id="probe-btn" class="btn ghost small">立即测延迟</button>
+      </div>
+
+      <div class="glass card metric rise d3">
+        <div class="metric-head">
+          <span class="card-eyebrow">Speed</span>
+          <span id="speed-phase" class="grade-chip neutral">未测</span>
+        </div>
+        <p class="metric-big"><span id="speed-down" class="num">—</span><span class="unit">Mbps</span></p>
+        <svg id="speed-spark" class="spark" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="progress" aria-hidden="true"><div id="speed-bar" class="progress-bar"></div></div>
+        <div class="metric-rows">
+          <p><span>下载</span><b id="speed-down-row" class="num">—</b></p>
+          <p><span>上传</span><b id="speed-up-row" class="num">—</b></p>
+        </div>
+        <button id="speed-btn" class="btn ghost small">开始测速</button>
+        <p class="micro-hint">经代理测速，约占用 35 MB 流量</p>
+      </div>
+    </div>
+
+    <!-- 节点与模式 -->
+    <div class="glass card rise d4">
+      <div class="node-row">
+        <div class="node-dot" id="node-dot" aria-hidden="true"></div>
+        <div class="node-meta">
+          <p id="node-name" class="node-name">我的服务器</p>
+          <p class="hint">VLESS + Reality · 自建节点</p>
+        </div>
+        <div class="segmented" role="group" aria-label="代理模式">
+          <div class="seg-pill" id="seg-pill" aria-hidden="true"></div>
+          <button id="mode-rule" class="seg">规则</button>
+          <button id="mode-global" class="seg">全局</button>
+        </div>
+      </div>
+      <p id="mode-hint" class="hint mode-hint"></p>
+      <div class="row small-actions">
+        <button id="reimport-btn" class="btn ghost small">重新导入</button>
+        <button id="clear-btn" class="btn ghost small danger">清除节点</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 错误 -->
+  <section id="error-panel" class="glass card error-card" hidden>
+    <p class="card-eyebrow clay">Error</p>
+    <p id="error-text" class="error-text"></p>
+    <pre id="log-tail" hidden></pre>
+  </section>
+
+  <!-- 日志 -->
+  <section id="log-panel" class="glass card" hidden>
+    <div class="log-head">
+      <div>
+        <p class="card-eyebrow">Logs</p>
+        <h2 class="log-title">运行日志</h2>
+      </div>
+      <div class="row">
+        <button id="log-refresh" class="btn ghost small">刷新</button>
+        <button id="log-open-dir" class="btn ghost small">打开文件夹</button>
+      </div>
+    </div>
+    <p class="hint">日志保存在 %APPDATA%\小满专线\logs\，按天分文件保留 7 天。含访问域名，不要外发。</p>
+    <pre id="log-view">加载中…</pre>
+  </section>
+
+  <footer class="rise d5">
+    <p>关闭窗口收进系统托盘，代理保持运行；断线会自动重连。</p>
+  </footer>
+</main>
+<script src="../lib/logic.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>

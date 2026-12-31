@@ -1,0 +1,5 @@
+node_modules/
+dist/
+build-resources/
+# 由 scripts/sync-shared.js 从 ../shared/config.js 同步生成，不要手工改/提交副本
+shared/
